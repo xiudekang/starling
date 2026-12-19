@@ -382,7 +382,7 @@ pub(super) fn entity_data(session: &Session, data: &mut play::SetEntityData) {
                 }]
             };
             data.values
-                .push((10, serializer::PARTICLES, Value::Particles(particles)));
+                .push((10, serializer::PARTICLES, Value::Particles(particles.into())));
         }
     }
     if kind == entity::AREA_EFFECT_CLOUD {

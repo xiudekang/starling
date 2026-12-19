@@ -33,7 +33,7 @@ use crate::{
     buf::{Codec, Reader, Vec3d, Writer},
     entity_data::Particle,
     ids as packet_ids,
-    packets::{login::Property, play},
+    packets::{login::PropertyCodec, play},
 };
 
 /// The strength written for an explosion. 1.21.2's explode has no radius; `ClientSession` overwrites this with
@@ -217,7 +217,7 @@ pub(super) fn player_info(payload: &[u8], list_order: bool) -> Result<Vec<u8>> {
             let count = r.count(16)?;
             w.varint(count as i32);
             for _ in 0..count {
-                Property::write(&Property::read(&mut r)?, &mut w);
+                PropertyCodec::write(&PropertyCodec::read(&mut r)?, &mut w);
             }
         }
         if actions & 0x02 != 0 {

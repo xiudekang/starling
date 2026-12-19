@@ -147,7 +147,7 @@ fn heightmaps_down(r: &mut Reader, w: &mut Writer) -> Result<()> {
             );
         }
     }
-    w.nbt(&sunrise_core::nbt::Tag::Compound(map));
+    w.nbt(&sunrise_core::nbt::Tag::Compound(map.into_iter().collect()));
     Ok(())
 }
 
@@ -256,7 +256,7 @@ fn slot(ids: &'static Ids, r: &mut Reader<'_>) -> Result<Option<Stack>> {
 }
 
 fn hashed(stack: Option<Stack>) -> Option<Hashed> {
-    stack.as_ref().map(Hashed::of)
+    stack.as_ref().and_then(|stack| Hashed::of(stack).ok())
 }
 
 #[cfg(test)]

@@ -6,7 +6,8 @@
 //! and `varint_size` from [`sunrise_core::vanilla_bytes`].
 use crate::{Error, Result};
 use std::marker::PhantomData;
-use sunrise_core::{identifier, nbt, nbt::Tag, vanilla_bytes::Writer};
+use sunrise_core::{identifier, nbt, nbt::Tag};
+pub use sunrise_core::vanilla_bytes::Writer;
 
 /// Vanilla's default NBT quota for network tags (NbtAccounter.defaultQuota).
 pub const NBT_QUOTA: usize = nbt::Limits::network().max_bytes;

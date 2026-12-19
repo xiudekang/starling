@@ -953,7 +953,9 @@ fn entity_value(ids: &Ids, kind: i32, value: &mut Value) -> bool {
         }
         Value::Particle(p) => particle(p),
         Value::Particles(list) => {
-            list.retain_mut(particle);
+            let mut particles = list.to_vec();
+            particles.retain_mut(particle);
+            *list = particles.into();
             true
         }
         _ => true,

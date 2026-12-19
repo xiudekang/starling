@@ -46,8 +46,9 @@ pub use session::Session;
 
 use crate::{
     Direction, Result, State,
-    buf::{Reader, write_varint},
+    buf::Reader,
 };
+use sunrise_core::vanilla_bytes::write_varint;
 
 /// The protocol a server speaks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
