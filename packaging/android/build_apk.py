@@ -596,7 +596,8 @@ def main():
         # builds (--library-only) don't need one.
         shutil.copyfile(built, out / f"lib{LIBRARY}-symbols.so")
 
-    variant = "dev" if args.dev else "preview" if args.preview else None
+    # This fork always builds the release package, even when the upstream CI passes --preview.
+    variant = "dev" if args.dev else None
     link_resources(
         tool(build_tools, "aapt2"), android_jar, out, assets(out, args.abi), variant, args.abi
     )
