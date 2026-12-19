@@ -478,14 +478,14 @@ pub enum SettingsCategory {
 impl SettingsCategory {
     pub fn title(self) -> &'static str {
         match self {
-            Self::Overview => "Settings",
-            Self::Video => "Video Settings",
-            Self::Launcher => "Launcher Settings",
-            Self::Theme => "Theme Customization",
-            Self::Controls => "Controls & HUD Layout",
-            Self::Experimental => "Experimental Stuff",
-            Self::Diagnostics => "Diagnostics & Logs",
-            Self::Account => "Account",
+            Self::Overview => "设置",
+            Self::Video => "视频设置",
+            Self::Launcher => "启动器设置",
+            Self::Theme => "主题自定义",
+            Self::Controls => "控制与 HUD 布局",
+            Self::Experimental => "实验性功能",
+            Self::Diagnostics => "诊断与日志",
+            Self::Account => "账户",
         }
     }
 }
