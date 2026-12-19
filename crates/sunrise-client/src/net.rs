@@ -1330,10 +1330,11 @@ fn connect_tcp(
     Ok((c, host, port))
 }
 
-/// Whether joining servers of older releases is on (roadmap `older-servers`): off by default while the
-/// adapter is incomplete; `SUNRISE_OLDER_SERVERS=1` turns it on.
+/// Whether joining servers of older releases is on (roadmap `older-servers`).
+///
+/// This build exposes the restored protocol adapter so a 26.3 client can join 26.2 servers.
 pub fn older_servers_enabled() -> bool {
-    std::env::var_os("SUNRISE_OLDER_SERVERS").is_some_and(|v| v == "1")
+    true
 }
 
 /// The older release a server speaks, by its status ping, when Sunrise can translate it; `None` for the
