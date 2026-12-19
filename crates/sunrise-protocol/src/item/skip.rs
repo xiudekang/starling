@@ -310,8 +310,9 @@ fn block_predicate(r: &mut Reader) -> Result<()> {
     block_properties_and_nbt(r)?;
     component_matchers(r)
 }
-fn block_properties_and_nbt(r: &mut Reader) -> Result<()> {
-    // Each property matches an exact value (true) or an optional min and max.
+pub(super) fn block_properties_and_nbt(r: &mut Reader) -> Result<()> {
+    // StatePropertiesPredicate: PropertyMatchers, each a name and an
+    // Either<ExactMatcher (value), RangedMatcher (min, max)>.
     optional(r, |r| {
         list(r, |r| {
             string(r)?;
@@ -325,7 +326,8 @@ fn block_properties_and_nbt(r: &mut Reader) -> Result<()> {
     })?;
     optional(r, nbt)
 }
-fn component_matchers(r: &mut Reader) -> Result<()> {
+pub(super) fn component_matchers(r: &mut Reader) -> Result<()> {
+    // DataComponentExactPredicate: TypedDataComponents, a component type id and its value.
     list(r, |r| {
         let _nested = Nested::enter()?;
         let kind = r.varint()?;

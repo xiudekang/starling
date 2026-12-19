@@ -32,6 +32,7 @@ formats, so going back to a vanilla server works too.
 | `view-distance` | `[server] view_distance` | `10` |
 | `simulation-distance` | `[server] simulation_distance` | `10` |
 | `sunrise-admin-feedback-to-ops` | `[server] admin_feedback_to_ops` | `true` |
+| `sunrise-accept-older-clients` | `[server] accept_older_clients` | `false` |
 | `level-name` | `[world] name` | `"world"` |
 | `level-seed` | `[world] seed` | `""` (random on first start) |
 | `gamemode` | `[world] game_mode` | `"survival"` |
