@@ -1276,9 +1276,6 @@ fn read_stack(r: &mut Reader, delimited: bool) -> Result<Option<Stack>> {
                 return Err(crate::Error::new("trailing custom component data"));
             }
             read
-                return Err(crate::Error::new("trailing custom component data"));
-            }
-            read
         } else {
             read_added(raw, r)?
         };
