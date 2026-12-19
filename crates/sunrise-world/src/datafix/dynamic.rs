@@ -107,7 +107,7 @@ pub fn as_int(tag: Option<&Tag>, default: i32) -> i32 {
 pub(crate) fn as_long(tag: Option<&Tag>, default: i64) -> i64 {
     tag.and_then(as_number).map_or(default, Number::long_value)
 }
-pub(crate) fn as_double(tag: Option<&Tag>, default: f64) -> f64 {
+pub fn as_double(tag: Option<&Tag>, default: f64) -> f64 {
     tag.and_then(as_number)
         .map_or(default, Number::double_value)
 }
