@@ -518,7 +518,7 @@ fn toggle(
         x,
         y + (h - 20.0) * 0.5,
         if on { my3_accent() } else { my3_muted() },
-        if on { "Enabled" } else { "Off" },
+        if on { "已启用" } else { "关闭" },
     );
     let track_x = x + w - 52.0;
     let track_y = y + (h - 26.0) * 0.5;
@@ -1315,12 +1315,12 @@ impl Launcher {
             let total_mib = f64::from(self.catalog.downloading_size_mib.max(1.0));
             let done_mib = (total_mib * f64::from(frac)).clamp(0.0, total_mib);
             let title = if self.catalog.downloading_title.is_empty() {
-                "Downloading add-on...".to_owned()
+                "下载附加内容…".to_owned()
             } else {
                 format!("Installing {}", self.catalog.downloading_title)
             };
             let sub_left = format!(
-                "Minecraft 26.3 • {} • Profile {}",
+                "Minecraft 26.3 • {} • 配置 {}",
                 source_id.label(),
                 self.catalog.config.profile + 1
             );
@@ -1347,7 +1347,7 @@ impl Launcher {
                 &self.catalog.transfer.speed_label(),
                 &self.catalog.transfer.eta_label(done_mib, total_mib),
                 step_idx,
-                &["Resolve", "Download", "Verify", "Install"],
+                &["解析", "下载", "校验", "安装"],
                 smooth_frac,
                 self.anim.shimmer_phase,
                 &stage,
@@ -1388,7 +1388,7 @@ impl Launcher {
                 let paused = self.install_paused.load(Ordering::Relaxed);
                 self.install_transfer.observe(done_mib, paused);
                 let sub_left = format!(
-                    "Minecraft 26.3 • Profile {}",
+                    "Minecraft 26.3 • 配置 {}",
                     self.catalog.config.profile + 1
                 );
                 let sub_right = format!(
@@ -1439,11 +1439,11 @@ impl Launcher {
                     card_y + 18.0,
                     my3_text(),
                     if installed {
-                        "Ready to play"
+                        "准备就绪"
                     } else if compact {
-                        "Your Java worlds"
+                        "Java 世界"
                     } else {
-                        "Your Java worlds, on Android"
+                        "Android 上的 Java 世界"
                     },
                 );
                 ui.text(
@@ -1453,7 +1453,7 @@ impl Launcher {
                     card_y + 52.0,
                     my3_muted(),
                     &format!(
-                        "Minecraft 26.3 • Profile {} • {}",
+                        "Minecraft 26.3 • 配置 {} • {}",
                         self.catalog.config.profile + 1,
                         self.catalog.config.renderer.label()
                     ),
@@ -1479,9 +1479,9 @@ impl Launcher {
                         [content_x + 12.0, btn_y + 4.0, play_w - 24.0, 26.0],
                         my3_text(),
                         if installed {
-                            "Starting Starling…"
+                            "启动 Starling…"
                         } else {
-                            "Opening setup…"
+                            "打开设置…"
                         },
                     );
                 } else {
@@ -1490,11 +1490,11 @@ impl Launcher {
                         &mut self.targets,
                         [content_x, btn_y, play_w, 46.0],
                         if self.error.is_some() {
-                            "Try again"
+                            "重试"
                         } else if installed {
-                            "Play Minecraft 26.3"
+                            "开始游戏"
                         } else {
-                            "Set up Starling"
+                            "设置 Starling"
                         },
                         Action::Play,
                         true,
@@ -1505,7 +1505,7 @@ impl Launcher {
                         &mut ui,
                         &mut self.targets,
                         [content_x + play_w + 12.0, btn_y, 134.0, 46.0],
-                        &format!("Profile {} v", self.catalog.config.profile + 1),
+                        &format!("配置 {} v", self.catalog.config.profile + 1),
                         Action::Profile,
                         false,
                     );
@@ -1764,7 +1764,7 @@ impl Launcher {
                     &mut ui,
                     &mut self.targets,
                     btn_rect,
-                    if enabled { "Installed" } else { "Install" },
+                    if enabled { "已安装" } else { "安装" },
                     Action::ToggleBundled(id),
                     !enabled,
                 );
@@ -2045,7 +2045,7 @@ impl Launcher {
                 x + 22.0,
                 y + 21.0,
                 my3_text(),
-                "Set up Starling",
+                "设置 Starling",
             );
             ui.text(
                 Face::Regular,
@@ -3640,7 +3640,7 @@ impl Launcher {
             c.game_render_scale(&self.home).percent()
         );
         let prof_txt = format!(
-            "Profile {}  •  UI {}  •  {}",
+            "配置 {}  •  界面 {}  •  {}",
             c.profile + 1,
             c.ui_scale_label(),
             c.input_host.label()
@@ -3802,7 +3802,7 @@ impl Launcher {
                 content_x,
                 62.0 + slide_y,
                 my3_text(),
-                "Settings",
+                "设置",
             );
 
             let cards: [(Icon, &str, &str, Action); 6] = [
@@ -4122,7 +4122,7 @@ impl Launcher {
 
                 let theme_str = format!("{} ›", c.theme.preset.label());
                 let ui_scale_str = format!("{} v", c.ui_scale_label());
-                let profile_str = format!("Profile {} v", c.profile + 1);
+                let profile_str = format!("配置 {} v", c.profile + 1);
                 let input_str = format!("{} v", c.input_host.label());
                 let worker_str = if c.worker_limit == 0 {
                     "Auto (Big.LITTLE Safe) v".to_owned()

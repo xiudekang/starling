@@ -70,9 +70,9 @@ pub enum RendererMode {
 impl RendererMode {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Vulkan => "Vulkan / GPU batching",
-            Self::OpenGl => "OpenGL ES / experimental",
-            Self::VulkanCompatibility => "Vulkan / compatibility",
+            Self::Vulkan => "Vulkan/GPU 批处理",
+            Self::OpenGl => "OpenGL ES / 实验性",
+            Self::VulkanCompatibility => "Vulkan / 兼容模式",
         }
     }
 }
@@ -446,13 +446,13 @@ impl Page {
     ];
     pub fn name(self) -> &'static str {
         match self {
-            Self::Play => "Play",
-            Self::Mods => "Mods",
-            Self::Packs => "Resource Pack",
-            Self::Shaders => "Shaders",
-            Self::Installed => "Installed",
-            Self::Settings => "Settings",
-            Self::Skins => "Skins",
+            Self::Play => "开始游戏",
+            Self::Mods => "模组",
+            Self::Packs => "资源包",
+            Self::Shaders => "光影",
+            Self::Installed => "已安装",
+            Self::Settings => "设置",
+            Self::Skins => "皮肤",
         }
     }
     pub fn is_catalog(self) -> bool {

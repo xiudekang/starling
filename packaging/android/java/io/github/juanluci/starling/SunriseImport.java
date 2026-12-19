@@ -67,7 +67,7 @@ final class SunriseImport {
             @Override
             public void run() {
                 WorkService.hold(activity, REASON,
-                        "Bringing your worlds over from Horizon Android", true);
+                        "正在从 Horizon Android 导入你的世界", true);
                 try {
                     String said = bring(activity, tree);
                     if (said != null) {
@@ -99,7 +99,7 @@ final class SunriseImport {
      */
     private static String bring(Activity activity, Uri tree) {
         if (!AUTHORITY.equals(tree.getAuthority())) {
-            return "That is not Horizon Android's folder: pick Sunrise in the list of places";
+            return "这不是 Horizon Android 的文件夹：请在位置列表中选择 Sunrise";
         }
         ContentResolver files = activity.getContentResolver();
         File inbox = new File(activity.getFilesDir(), "import-inbox");
@@ -128,9 +128,9 @@ final class SunriseImport {
             }
         } catch (IOException | RuntimeException e) {
             android.util.Log.w("starling", "could not read Horizon Android's folder", e);
-            return "Could not read Horizon Android's files: close Horizon Android, then try again";
+            return "无法读取 Horizon Android 的文件：请关闭 Horizon Android 后重试";
         }
-        return brought == 0 ? "Horizon Android has no worlds or resource packs there" : null;
+        return brought == 0 ? "Horizon Android 那里没有世界或资源包" : null;
     }
 
     /** One world or pack into the inbox: 1 when it went, 0 for anything else. */

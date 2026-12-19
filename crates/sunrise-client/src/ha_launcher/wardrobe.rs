@@ -231,7 +231,7 @@ impl Wardrobe {
                     }
                     self.cache = cache;
                     self.note =
-                        "Cloud profile synchronized. Local overrides are kept separate.".into();
+                        "云端已同步，本地覆盖保持不变。".into();
                     self.preview();
                 }
                 Err(error) => self.note = error,
@@ -256,7 +256,7 @@ impl Wardrobe {
                 .library
                 .select(&self.root, &self.key, &entry.id, entry.kind)
             {
-                Ok(()) => "Applied locally. The account's cloud profile is unchanged.".into(),
+                Ok(()) => "已本地应用，云端资料未变。".into(),
                 Err(error) => error,
             };
             self.selection_changed_at = Some(std::time::Instant::now());
@@ -269,7 +269,7 @@ impl Wardrobe {
         }
         self.note =
             match crate::ha_launcher::documents::begin_appearance(self.root.clone(), self.kind()) {
-                Ok(()) => "Choose a PNG image in Android Files.".into(),
+                Ok(()) => "在 Android 文件中选择 PNG".into(),
                 Err(error) => error,
             };
     }
@@ -285,9 +285,9 @@ impl Wardrobe {
             selection.skin = None;
         }
         self.note = if self.provider.is_some() {
-            "Using the account's cloud appearance. No cloud changes were made."
+            "使用账户云端外观，未改变云端。"
         } else {
-            "Local override cleared. Using the default appearance."
+            "已清除本地覆盖，使用默认外观。"
         }
         .into();
         self.save();
@@ -317,12 +317,12 @@ impl Wardrobe {
             return;
         }
         let Some(provider) = self.provider else {
-            self.note = "Offline appearance is local to this installation.".into();
+            self.note = "离线外观仅服务于本次安装。".into();
             return;
         };
         if provider == Provider::Ely && action.is_some() {
             self.note =
-                "Ely.by cloud skins are managed at ely.by. Custom capes can be applied locally."
+                "Ely.by 云端皮肤在 ely.by 管理，自定义披风可本地应用。"
                     .into();
             if let Err(error) = crate::ha_launcher::platform::open_login_url("https://ely.by/skins")
             {
@@ -346,7 +346,7 @@ impl Wardrobe {
             _ => None,
         };
         if matches!(action, Some(CloudAction::Upload)) && selection.skin.is_none() {
-            self.note = "Select a local skin before uploading to your Microsoft profile.".into();
+            self.note = "请先选择本地皮肤再上传。".into();
             return;
         }
         if matches!(action, Some(CloudAction::Cape(_))) && cape.is_none() {
@@ -354,7 +354,7 @@ impl Wardrobe {
         }
         let (sender, receiver) = mpsc::channel();
         self.worker = Some(receiver);
-        self.note = "Contacting account service...".into();
+        self.note = "正在联系账户服务…".into();
         std::thread::spawn(move || {
             let result = (|| {
                 let (account, secrets) = Login::session(&id)?
@@ -604,15 +604,15 @@ impl Wardrobe {
             x,
             top,
             theme.text_primary,
-            "Skins & Capes Studio",
+            "皮肤披风工坊",
         );
         let subtitle = ui.fit_text(
             Face::Regular,
             11.5,
             if self.capes {
-                "Preview 3D capes, manage local cape overrides, or activate cloud account capes."
+                "预览 3D 披风，管理本地覆盖，或启用云端账户披风。"
             } else {
-                "Inspect your 3D character model, switch arm styles, and manage local or cloud skins."
+                "检查你的 3D 角色模型，切换手臂样式，管理本地或云端皮肤。"
             },
             w,
         );
@@ -712,14 +712,14 @@ impl Wardrobe {
         // Top-left status badge inside studio card
         let badge_txt = if self.capes {
             if selection.hide_cape {
-                "Cape Hidden"
+                "不可见"
             } else {
-                "3D Cape View"
+                "披风视图"
             }
         } else if model == Model::Slim {
-            "Slim (3px Arms)"
+            "纤细3像素"
         } else {
-            "Classic (4px Arms)"
+            "经典4像素"
         };
         let badge_w = (ui.measure(Face::SemiBold, 9.5, badge_txt) + 16.0).min(preview_w * 0.55);
         ui.rounded(
@@ -787,7 +787,7 @@ impl Wardrobe {
                 ],
                 theme.text_muted,
                 if self.default_worker.is_some() {
-                    "Loading default skin..."
+                    "加载默认皮肤…"
                 } else {
                     "Default skin unavailable offline"
                 },
@@ -835,9 +835,9 @@ impl Wardrobe {
                 targets,
                 [px, primary_toggle_y, preview_w, 34.0],
                 if selection.hide_cape {
-                    "Cape Visibility: Hidden (Tap to Show)"
+                    "披风：隐藏（点击显示）"
                 } else {
-                    "Cape Visibility: Shown (Tap to Hide)"
+                    "披风：显示（点击隐藏）"
                 },
                 Action::WardrobeHideCape,
                 !selection.hide_cape,
@@ -848,7 +848,7 @@ impl Wardrobe {
                 targets,
                 [px, primary_toggle_y, preview_w, 34.0],
                 if model == Model::Slim {
-                    "Arm Model: Alex / Slim (3px)"
+                    "手臂模型：Alex/纤细"
                 } else {
                     "Arm Model: Steve / Classic (4px)"
                 },
@@ -873,21 +873,21 @@ impl Wardrobe {
                 .iter()
                 .find(|e| e.id == id && e.kind == self.kind())
                 .map(|e| format!("Active Local: {}", e.title))
-                .unwrap_or_else(|| "Active Local Override".into())
+                .unwrap_or_else(|| "当前本地覆盖".into())
         } else if self.capes {
             if selection.hide_cape {
-                "Cape Hidden Locally".into()
+                "不可见 Locally".into()
             } else if let Some(c) = self.cache.snapshot.capes.iter().find(|c| c.active) {
                 format!("Active Cloud Cape: {}", c.title)
             } else if self.provider.is_some() {
-                "Account Cloud Cape".into()
+                "账户云端披风".into()
             } else {
                 "No Cape Equipped".into()
             }
         } else if self.provider.is_some() {
             format!("Cloud Profile ({})", self.name)
         } else {
-            "Default Appearance (Steve / Classic)".into()
+            "默认外观（Steve/经典）".into()
         };
 
         let detail_h = 46.0;
@@ -905,13 +905,13 @@ impl Wardrobe {
             &fitted_active,
         );
         let detail_sub = if self.worker.is_some() {
-            "Synchronizing with account service..."
+            "正在与账户服务同步…"
         } else if crate::ha_launcher::documents::busy() {
-            "Waiting for Android file picker..."
+            "等待 Android 文件选择器…"
         } else if self.capes {
-            "Import a 64×32 PNG cape or select below"
+            "导入64×32 PNG披风"
         } else {
-            "Import a 64×64 PNG skin or select below"
+            "导入64×64 PNG皮肤"
         };
         let fitted_sub = ui.fit_text(Face::Regular, 9.5, detail_sub, info_w);
         ui.text(
@@ -931,9 +931,9 @@ impl Wardrobe {
             targets,
             [lx + lw - import_w - 8.0, listtop + 7.0, import_w, 32.0],
             if self.capes {
-                "+ Import Cape PNG"
+                "+ 导入披风"
             } else {
-                "+ Import Skin PNG"
+                "+ 导入皮肤"
             },
             Action::WardrobeImport,
             true,
@@ -1069,9 +1069,9 @@ impl Wardrobe {
                         row,
                         &cape.title,
                         if is_active {
-                            "Cloud Cape · Equipped on profile"
+                            "云端披风 · 已装备"
                         } else {
-                            "Cloud Cape · Tap to activate"
+                            "云端披风 · 点击启用"
                         },
                         is_active,
                         Action::WardrobeActivateCape(index),
@@ -1098,11 +1098,11 @@ impl Wardrobe {
                     row,
                     &entry.title,
                     if is_sel {
-                        "Local Gallery · Currently applied"
+                        "本地图库 · 当前已应用"
                     } else if self.capes {
-                        "Local Cape PNG · Tap to equip"
+                        "本地披风 · 点击装备"
                     } else {
-                        "Local Skin PNG · Tap to equip"
+                        "本地皮肤 · 点击装备"
                     },
                     is_sel,
                     Action::WardrobeSelect(index),
@@ -1123,18 +1123,18 @@ impl Wardrobe {
                     row + 10.0,
                     theme.text_primary,
                     if self.capes {
-                        "No custom capes in your gallery yet"
+                        "图库中还没有自定义披风"
                     } else {
-                        "No custom skins in your gallery yet"
+                        "图库中还没有自定义皮肤"
                     },
                 );
                 let empty_sub = ui.fit_text(
                     Face::Regular,
                     10.0,
                     if self.capes {
-                        "Tap '+ Import Cape PNG' above to add a 64×32 cape texture from your device."
+                        "Tap '+ 导入披风' above to add a 64×32 cape texture from your device."
                     } else {
-                        "Tap '+ Import Skin PNG' above to add a 64×64 skin texture from your device."
+                        "Tap '+ 导入皮肤' above to add a 64×64 skin texture from your device."
                     },
                     lw - 28.0,
                 );
@@ -1158,9 +1158,9 @@ impl Wardrobe {
                     targets,
                     [lx, row, lw, 34.0],
                     if self.capes {
-                        "Clear Local Cape Override"
+                        "清除本地披风覆盖"
                     } else {
-                        "Reset to Default Appearance Locally"
+                        "本地重置为默认外观"
                     },
                     Action::WardrobeUseCloud,
                     false,
@@ -1174,7 +1174,7 @@ impl Wardrobe {
                     ui,
                     targets,
                     [lx, row, half_w, 34.0],
-                    "Use Cloud Appearance",
+                    "使用云端外观",
                     Action::WardrobeUseCloud,
                     false,
                 );
@@ -1185,7 +1185,7 @@ impl Wardrobe {
                     if self.worker.is_some() {
                         "Syncing Cloud..."
                     } else {
-                        "Refresh Cloud Profile"
+                        "刷新云端资料"
                     },
                     Action::WardrobeCloud,
                     false,
@@ -1199,9 +1199,9 @@ impl Wardrobe {
                         targets,
                         [lx, row, lw, 34.0],
                         if self.provider == Some(Provider::Microsoft) {
-                            "Upload Selected Skin to Microsoft Profile"
+                            "将所选皮肤上传到 Microsoft 资料"
                         } else {
-                            "Manage Ely.by Cloud Skin on Website"
+                            "在网站管理 Ely.by 云皮肤"
                         },
                         Action::WardrobeUpload,
                         false,

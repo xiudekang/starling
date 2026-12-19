@@ -255,7 +255,7 @@ fn step(setup: &Setup, failure: &str, resources: bool) -> Step {
         };
     }
     if setup.prepared && preparer::stage() == Stage::Idle {
-        return Step::Failed(format!("The prepared game files did not load: {failure}"));
+        return Step::Failed(format!("准备好的游戏文件未能加载：{failure}"));
     }
     match preparer::stage() {
         Stage::Java(done, total, started) => return Step::Java(done, total, Some(started)),
@@ -387,14 +387,14 @@ fn transfer_details(
     elapsed: std::time::Duration,
     stalled: bool,
 ) -> String {
-    let mut details = format!("{} elapsed", duration(elapsed.as_secs()));
+    let mut details = format!("已用时 {}", duration(elapsed.as_secs()));
     if stalled {
-        details.push_str(" · Waiting for the next file to finish");
+        details.push_str(" · 等待下一个文件完成");
     } else if received > 0 && elapsed.as_secs() >= 3 {
         let rate = received as f64 / elapsed.as_secs_f64();
         let remaining = duration((remaining as f64 / rate).ceil() as u64);
         details = format!(
-            "{:.2} MB/s avg · {details} · ~{remaining} left",
+            "{:.2} MB/s 平均 · {details} · 剩余约 {remaining}",
             rate / 1_000_000.0
         );
     }
@@ -411,44 +411,42 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
         }
         #[cfg(target_os = "android")]
         Step::Sunrise(false) => (
-            "Coming from Horizon Android?",
-            "Horizon Android is part of Starling now: bring your worlds and resource packs over. \
-             Close Horizon Android first, then, in the folder that opens, tap Use this folder and \
-             Allow."
+            "来自 Horizon Android？",
+            "Horizon Android 现已并入 Starling：可以把你的世界和资源包带过来。\
+             请先关闭 Horizon Android，然后在打开的文件夹中点击“使用此文件夹”并选择“允许”。"
                 .into(),
-            Some("They are copied: Horizon Android keeps its own.".into()),
+            Some("它们会被复制，Horizon Android 保留自己的副本。".into()),
         ),
         #[cfg(target_os = "android")]
         Step::Sunrise(true) => (
-            "Coming from Horizon Android?",
-            "Your worlds and resource packs are on their way: the note at the top says what each \
-             one added. Tap Next when they are in."
+            "来自 Horizon Android？",
+            "你的世界和资源包正在导入：顶部的提示会说明每一项添加了什么。\
+             导入完成后点击“下一步”。"
                 .into(),
             None,
         ),
-        Step::Start => ("Set up Starling", tr("setup.intro"), None),
+        Step::Start => ("设置 Starling", tr("setup.intro"), None),
         Step::Offline => (
-            "Are you sure?",
-            "You will not be able to play on most servers! We highly recommend signing in with \
-             Microsoft."
+            "你确定吗？",
+            "你将无法加入大多数服务器！我们强烈建议使用 Microsoft 账户登录。"
                 .into(),
             None,
         ),
-        Step::Talking(message) => ("Set up Starling", message.clone(), None),
-        Step::AccountForm => ("Set up Starling", String::new(), None),
+        Step::Talking(message) => ("设置 Starling", message.clone(), None),
+        Step::AccountForm => ("设置 Starling", String::new(), None),
         Step::Code { link, .. } => (
-            "Sign in with Microsoft",
-            format!("On {link}, enter this code:"),
+            "使用 Microsoft 账户登录",
+            format!("在 {link} 上输入以下代码："),
             Some(tr("waiting_browser")),
         ),
         Step::CheckingFiles => (
-            "Checking game files",
-            "Checking the version and asset list.".into(),
+            "正在检查游戏文件",
+            "正在检查版本和资源列表。".into(),
             None,
         ),
         Step::Download(progress) => (
-            "Downloading the game",
-            "From Mojang's servers, checked file by file.".into(),
+            "正在下载游戏",
+            "从 Mojang 服务器逐文件校验下载。".into(),
             Some(if let Some(started) = progress.transfer_started {
                 let stalled = progress
                     .last_transfer
@@ -463,7 +461,7 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
                     stalled,
                 );
                 format!(
-                    "{} of {} MB · {} of {} files\n{details}",
+                    "{} / {} MB · {} / {} 个文件\n{details}",
                     mb(progress.bytes),
                     mb(progress.bytes_total),
                     progress.files,
@@ -471,54 +469,53 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
                 )
             } else {
                 format!(
-                    "Checking existing files · {} of {}",
+                    "正在检查已有文件 · {} / {}",
                     progress.files, progress.files_total
                 )
             }),
         ),
         Step::Java(done, total, started) => (
-            "Downloading Java",
-            "Java is needed to prepare the game files on this device.".into(),
+            "正在下载 Java",
+            "需要 Java 才能在此设备上准备游戏文件。".into(),
             started.map(|started| {
                 format!(
-                    "{} of {} MB\n{}",
+                    "{} / {} MB\n{}",
                     mb(*done),
                     mb(*total),
                     transfer_details(*done, total.saturating_sub(*done), started.elapsed(), false)
                 )
             }),
         ),
-        Step::Unpacking => ("Preparing the game", "Unpacking Java.".into(), None),
+        Step::Unpacking => ("正在准备游戏", "正在解压 Java。".into(), None),
         Step::Preparing(line) => (
-            "Preparing the game",
-            "This takes a few minutes. Keep Starling open.".into(),
+            "正在准备游戏",
+            "这需要几分钟，请保持 Starling 打开。".into(),
             Some(line.clone()),
         ),
         #[cfg(target_os = "android")]
         Step::StartupScreen { error, .. } => (
-            "Starling is ready",
-            "Open the launcher or go straight to the game. Starling remembers your choice. Change it anytime in Settings > Launcher."
+            "Starling 已就绪",
+            "可以打开启动器，也可以直接进入游戏。Starling 会记住你的选择，可随时在 设置 > 启动器 中更改。"
                 .into(),
             error.clone(),
         ),
         Step::Done => (
-            "Starting Starling",
-            "The game files are ready.".into(),
+            "正在启动 Starling",
+            "游戏文件已就绪。".into(),
             None,
         ),
-        Step::Failed(e) | Step::SignInFailed(e) => ("Something went wrong", e.clone(), None),
+        Step::Failed(e) | Step::SignInFailed(e) => ("出现错误", e.clone(), None),
         #[cfg(target_os = "android")]
         Step::ModsFailed { failure, mods } => (
-            "Your native mods stopped the game",
+            "原生模组导致游戏无法启动",
             if mods.is_empty() {
-                "The game files are fine. A native mod's content didn't load, and the game doesn't \
-                 start with it. Start without your native mods, then turn that mod off or update \
-                 it on the Mods page."
+                "游戏文件没有问题。某个原生模组的内容未能加载，导致游戏无法启动。\
+                 请先不带原生模组启动，然后在“模组”页面关闭或更新该模组。"
                     .into()
             } else {
                 format!(
-                    "The game files are fine. Content of {} didn't load, and the game doesn't start \
-                     with it. Turn it off and play with your other mods, or update it later.",
+                    "游戏文件没有问题。{} 的内容未能加载，导致游戏无法启动。\
+                     请关闭它并与其他模组一起游玩，或稍后更新。",
                     mods.join(", ")
                 )
             },
@@ -552,18 +549,18 @@ fn buttons(step: &Step) -> Vec<(String, Action)> {
         }
         #[cfg(target_os = "android")]
         Step::Sunrise(false) => vec![
-            literal("Bring them over", Action::Sunrise),
-            literal("Skip", Action::SunriseDone),
+            literal("导入", Action::Sunrise),
+            literal("跳过", Action::SunriseDone),
         ],
         #[cfg(target_os = "android")]
         Step::Sunrise(true) => vec![
-            literal("Next", Action::SunriseDone),
-            literal("Pick the folder again", Action::Sunrise),
+            literal("下一步", Action::SunriseDone),
+            literal("重新选择文件夹", Action::Sunrise),
         ],
         #[cfg(target_os = "android")]
         Step::StartupScreen { .. } => vec![
-            literal("Game", Action::FinishOnboarding(true)),
-            literal("Launcher", Action::FinishOnboarding(false)),
+            literal("游戏", Action::FinishOnboarding(true)),
+            literal("启动器", Action::FinishOnboarding(false)),
         ],
         // The online build (accounts::OFFLINE off): a Microsoft account only.
         Step::Start if !accounts::OFFLINE => vec![
@@ -587,34 +584,34 @@ fn buttons(step: &Step) -> Vec<(String, Action)> {
         ],
         Step::Talking(_) => vec![(tr("cancel"), Action::CancelSignIn)],
         Step::Failed(_) => vec![
-            literal("Try again", Action::Retry),
+            literal("重试", Action::Retry),
             (tr("setup.import"), Action::Pick),
         ],
         #[cfg(target_os = "android")]
         Step::ModsFailed { mods, .. } if !mods.is_empty() => vec![
             (
-                format!("Turn off {} and play", mods.join(", ")),
+                format!("关闭 {} 并开始游戏", mods.join(", ")),
                 Action::TurnOffFailing,
             ),
-            literal("Start without native mods", Action::WithoutNativeMods),
+            literal("不带原生模组启动", Action::WithoutNativeMods),
         ],
         #[cfg(target_os = "android")]
         Step::ModsFailed { .. } => vec![literal(
-            "Start without native mods",
+            "不带原生模组启动",
             Action::WithoutNativeMods,
         )],
         Step::SignInFailed(_) if !accounts::OFFLINE => vec![
-            literal("Try again", Action::Retry),
+            literal("重试", Action::Retry),
             (tr("back"), Action::AccountBack),
         ],
         Step::SignInFailed(_) => vec![
-            literal("Try again", Action::Retry),
+            literal("重试", Action::Retry),
             (tr("back"), Action::AccountBack),
             (tr("setup.offline_title"), Action::Offline),
         ],
         step if waiting(step) => vec![
-            literal("Go fishing", Action::Fish),
-            literal("Settings", Action::Settings),
+            literal("去钓鱼", Action::Fish),
+            literal("设置", Action::Settings),
         ],
         _ => Vec::new(),
     }
@@ -801,7 +798,7 @@ impl Loading {
         } else {
             buttons(&step)
         };
-        // Wider for three buttons, so "Sign in with Microsoft" fits in a third.
+        // Wider for three buttons, so "使用 Microsoft 账户登录" fits in a third.
         let three = actions.len() >= 3;
         let card_w = (w - 48.0).min(if three { 660.0 } else { 520.0 });
         let pad = 24.0;
@@ -1211,20 +1208,20 @@ impl Loading {
                 crate::game::client_side::native_builds::turn_off_native_mods(
                     &mods,
                     &format!(
-                        "{} stopped the game from loading, so it is off now and your other mods \
-                         play. Update it, or turn it on again once it is fixed.",
+                        "{} 导致游戏无法加载，现已关闭，其他模组可正常游玩。\
+                         请更新它，或在修复后重新启用。",
                         mods.join(", ")
                     ),
                 );
-                crate::android::restart_app_saying("Starting with your other mods…");
+                crate::android::restart_app_saying("正在带着其他模组启动…");
             }
             #[cfg(target_os = "android")]
             Action::WithoutNativeMods => {
                 crate::game::client_side::native_builds::native_libs_set_aside(
-                    "Your native mods stopped the game from loading, so it started without them. \
-                     Turn off or update the mod named below, then Compile again.",
+                    "原生模组导致游戏无法加载，因此已不带它们启动。\
+                     请关闭或更新下面列出的模组，然后重新编译。",
                 );
-                crate::android::restart_app_saying("Starting without your native mods…");
+                crate::android::restart_app_saying("正在不带原生模组启动…");
             }
             Action::Pick => {
                 if !sunrise_client::platform::pick_file() {

@@ -319,9 +319,9 @@ pub fn play(installed: bool) -> Result<(), String> {
     std::fs::write(&marker, b"")
         .map_err(|error| format!("Could not save the launch request. {error}"))?;
     let message = if installed {
-        sunrise_client::lang::get_or("starling.restart.play", "Starting Starling…")
+        sunrise_client::lang::get_or("starling.restart.play", "正在启动 Starling…")
     } else {
-        sunrise_client::lang::get_or("starling.restart.setup", "Opening setup…")
+        sunrise_client::lang::get_or("starling.restart.setup", "正在打开设置…")
     };
     if !crate::android::call_restart(&message) {
         let _ = std::fs::remove_file(marker);

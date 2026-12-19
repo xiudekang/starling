@@ -127,19 +127,19 @@ impl Launcher {
                 "Uses the system GPU driver. Applies on the next game launch.",
                 vec![
                     (
-                        "OpenGL ES / experimental".into(),
+                        "OpenGL ES / 实验性".into(),
                         "For older GPUs. Requires ES 3.0+ and sufficient driver limits.".into(),
                         Action::ChooseRenderer(RendererMode::OpenGl),
                         c.renderer == RendererMode::OpenGl,
                     ),
                     (
-                        "Vulkan / GPU batching".into(),
+                        "Vulkan/GPU 批处理".into(),
                         "Optimized Vulkan pipeline with per-page draw batching and high-throughput chunk streaming.".into(),
                         Action::ChooseRenderer(RendererMode::Vulkan),
                         c.renderer == RendererMode::Vulkan,
                     ),
                     (
-                        "Vulkan / compatibility".into(),
+                        "Vulkan / 兼容模式".into(),
                         "Standard Vulkan rendering path with direct per-section draws."
                             .into(),
                         Action::ChooseRenderer(RendererMode::VulkanCompatibility),

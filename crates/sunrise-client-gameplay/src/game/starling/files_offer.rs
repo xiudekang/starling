@@ -70,25 +70,25 @@ pub(super) fn declined() -> PathBuf {
 pub(super) fn texts(stage: Stage) -> [&'static str; 4] {
     match stage {
         Stage::Ask => [
-            "Keep your files where you can reach them",
-            "Starling can keep your worlds, packs, mods and screenshots in a Starling folder on \
-             your phone's storage, which any file manager (and a computer over USB) opens. \
-             Android will ask you to allow access to files for that.",
-            "Set up",
-            "Not now",
+            "把文件保存在方便访问的位置",
+            "Starling 可以把你的世界、资源包、模组和截图保存在手机存储中的 Starling 文件夹里，\
+             任何文件管理器（以及通过 USB 连接的电脑）都能访问。\
+             Android 会请求你授予文件访问权限。",
+            "设置",
+            "暂不",
         ],
         Stage::Waiting => [
-            "Allow access to files",
-            "Turn on the switch for Starling in the screen that opened, then come back here.",
-            "Open it again",
-            "Not now",
+            "允许访问文件",
+            "请在打开的界面中开启 Starling 的开关，然后返回这里。",
+            "重新打开",
+            "暂不",
         ],
         Stage::Restart => [
-            "All set",
-            "Restart Starling to move your worlds, packs and settings into the Starling folder. \
-             It copies them first: nothing is lost.",
-            "Restart now",
-            "Later",
+            "已完成",
+            "重启 Starling，把世界、资源包和设置迁移到 Starling 文件夹。\
+             迁移前会先复制：不会丢失任何内容。",
+            "立即重启",
+            "稍后",
         ],
     }
 }
@@ -97,19 +97,19 @@ fn card_texts(card: Card) -> [&'static str; 4] {
     match card {
         Card::Folder(stage) => texts(stage),
         Card::Sunrise(false) => [
-            "Coming from Horizon Android?",
-            "Horizon Android is part of Starling now: bring your worlds and resource packs over. \
-             Close Horizon Android first, then, in the folder that opens, tap Use this folder and \
-             Allow. They are copied: Horizon Android keeps its own.",
-            "Bring them over",
-            "Not now",
+            "来自 Horizon Android？",
+            "Horizon Android 现已并入 Starling：可以把你的世界和资源包带过来。\
+             请先关闭 Horizon Android，然后在打开的文件夹中点击“使用此文件夹”并选择“允许”。\
+             它们会被复制，Horizon Android 保留自己的副本。",
+            "导入",
+            "暂不",
         ],
         Card::Sunrise(true) => [
-            "Coming from Horizon Android?",
+            "来自 Horizon Android？",
             "Your worlds and resource packs are on their way: the note at the top says what each \
              one added. Tap Done when they are in.",
-            "Done",
-            "Pick the folder again",
+            "完成",
+            "重新选择文件夹",
         ],
     }
 }

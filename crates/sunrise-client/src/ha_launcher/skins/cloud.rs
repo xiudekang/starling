@@ -73,7 +73,7 @@ fn response(result: Result<ureq::Response, ureq::Error>) -> Result<Value, String
             if bytes.is_empty() {
                 Ok(Value::Null)
             } else {
-                serde_json::from_slice(&bytes).map_err(|_| "Invalid cloud profile response.".into())
+                serde_json::from_slice(&bytes).map_err(|_| "无效的云端资料响应。".into())
             }
         }
         Err(ureq::Error::Status(401 | 403, _)) => {
@@ -195,13 +195,13 @@ pub fn download(root: &Path, url: &str, cape: bool) -> Result<PathBuf, String> {
     let url = texture_url(url)?;
     let response = crate::ha_launcher::account::request_to("GET", &url)
         .call()
-        .map_err(|_| "Could not download the cloud texture.")?;
+        .map_err(|_| "无法下载云端纹理。")?;
     let mut bytes = Vec::new();
     response
         .into_reader()
         .take(MAX_IMPORT_BYTES as u64 + 1)
         .read_to_end(&mut bytes)
-        .map_err(|_| "Could not read the cloud texture.")?;
+        .map_err(|_| "无法读取云端纹理。")?;
     let image = if cape {
         read_cape(&bytes)?
     } else {
@@ -210,11 +210,11 @@ pub fn download(root: &Path, url: &str, cape: bool) -> Result<PathBuf, String> {
     let mut png = std::io::Cursor::new(vec![]);
     image
         .write_to(&mut png, image::ImageFormat::Png)
-        .map_err(|_| "Could not cache the cloud texture.")?;
+        .map_err(|_| "无法缓存云端纹理。")?;
     let dir = root.join("cloud");
-    std::fs::create_dir_all(&dir).map_err(|_| "Could not create the cloud cache.")?;
+    std::fs::create_dir_all(&dir).map_err(|_| "无法创建云端缓存。")?;
     let path = dir.join(format!("{:x}.png", Sha256::digest(png.get_ref())));
-    std::fs::write(&path, png.get_ref()).map_err(|_| "Could not cache the cloud texture.")?;
+    std::fs::write(&path, png.get_ref()).map_err(|_| "无法缓存云端纹理。")?;
     Ok(path)
 }
 pub fn upload_skin(
@@ -242,7 +242,7 @@ fn upload_skin_at(
     let mut png = std::io::Cursor::new(vec![]);
     image
         .write_to(&mut png, image::ImageFormat::Png)
-        .map_err(|_| "Could not encode skin.")?;
+        .map_err(|_| "无法编码皮肤。")?;
     let boundary = "sunrise-skin-upload-v1";
     let mut body=format!("--{boundary}\r\nContent-Disposition: form-data; name=\"variant\"\r\n\r\n{}\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"skin.png\"\r\nContent-Type: image/png\r\n\r\n",model.name()).into_bytes();
     body.extend_from_slice(png.get_ref());
