@@ -1574,8 +1574,7 @@ pub(crate) mod v26_2 {
             .unwrap()
             .unwrap();
             let body = body.unwrap();
-            let packet =
-                configuration::RegistryData::read(&mut Reader::new(&body)).unwrap();
+            let packet = configuration::RegistryData::read(&mut Reader::new(&body)).unwrap();
             let find = |id: &str| {
                 packet
                     .entries
