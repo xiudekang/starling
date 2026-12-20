@@ -1528,7 +1528,7 @@ pub(crate) mod v26_2 {
             let palette = format!("{namespace}:trim/{name}");
             map.insert(
                 JavaString::from("palette_id"),
-                Tag::String(JavaString::from(palette)),
+                Tag::String(JavaString::from(palette.as_str())),
             );
             changed = true;
         }
