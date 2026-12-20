@@ -181,7 +181,7 @@ pub fn clientbound(
     // A release at a time: an older server's packets are brought to 26.2's layout first, oldest step first.
     let mut before: Option<Vec<u8>> = None;
     type Step = fn(&Session, State, i32, &[u8]) -> Result<Option<Vec<u8>>>;
-    let steps: [(ServerVersion, Step); 10] = [
+    let steps: [(ServerVersion, Step); 11] = [
         (ServerVersion::V1_20_2, v1_20_2::clientbound),
         (ServerVersion::V1_20_3, v1_20_3::clientbound),
         (ServerVersion::V1_20_6, v1_20_5::clientbound),
@@ -192,6 +192,7 @@ pub fn clientbound(
         (ServerVersion::V1_21_8, v1_21_8::clientbound),
         (ServerVersion::V1_21_11, v1_21_11::clientbound),
         (ServerVersion::V26_1, v26_1::clientbound),
+        (ServerVersion::V26_2, v26_2::clientbound),
     ];
     for (from, step) in steps {
         if session.version.at_most(from)
@@ -1480,6 +1481,122 @@ pub(crate) mod v26_1 {
                 panic!("{p:?}")
             };
             assert_eq!(t.parameters.unwrap().color, None);
+        }
+    }
+}
+
+/// 26.2 to 26.3: trim materials name their color palette with `asset_name`; 26.3 renamed that
+/// field to the palette's resource location `palette_id` and moved the palette textures under
+/// `textures/palettes/trim/`. The material's namespace and the old asset name form that id.
+pub(crate) mod v26_2 {
+    use super::*;
+    use sunrise_core::nbt::{JavaString, Tag};
+
+    pub fn clientbound(
+        _session: &Session,
+        state: State,
+        id: i32,
+        payload: &[u8],
+    ) -> Result<Option<Vec<u8>>> {
+        if (state, id)
+            != (
+                State::Configuration,
+                packet_ids::configuration::clientbound::REGISTRY_DATA,
+            )
+        {
+            return Ok(None);
+        }
+        let mut packet = configuration::RegistryData::read(&mut Reader::new(payload))?;
+        if packet.registry != "minecraft:trim_material" {
+            return Ok(None);
+        }
+        let mut changed = false;
+        for entry in &mut packet.entries {
+            let Some(Tag::Compound(map)) = entry.data.as_mut() else {
+                continue;
+            };
+            let Some(Tag::String(name)) = map.remove(&JavaString::from("asset_name")) else {
+                continue;
+            };
+            let Ok(name) = name.to_string() else {
+                continue;
+            };
+            let namespace = entry
+                .id
+                .split_once(':')
+                .map_or("minecraft", |(namespace, _)| namespace);
+            let palette = format!("{namespace}:trim/{name}");
+            map.insert(
+                JavaString::from("palette_id"),
+                Tag::String(JavaString::from(palette)),
+            );
+            changed = true;
+        }
+        if !changed {
+            return Ok(None);
+        }
+        let mut w = Writer::new();
+        configuration::RegistryData::write(&packet, &mut w);
+        Ok(Some(w.data))
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn trim_material_asset_name_becomes_palette_id() {
+            let entry = |id: &str, asset: &str| configuration::RegistryEntry {
+                id: id.into(),
+                data: Some(Tag::compound([
+                    ("asset_name", Tag::String(asset.into())),
+                    ("description", Tag::String("Material".into())),
+                ])),
+            };
+            let mut w = Writer::new();
+            configuration::RegistryData::write(
+                &configuration::RegistryData {
+                    registry: "minecraft:trim_material".into(),
+                    entries: vec![
+                        entry("minecraft:amethyst", "amethyst"),
+                        entry("example:ruby", "ruby"),
+                    ],
+                },
+                &mut w,
+            );
+            let session = Session::new(ServerVersion::V26_2);
+            let (_, body) = super::super::clientbound(
+                &session,
+                State::Configuration,
+                packet_ids::configuration::clientbound::REGISTRY_DATA,
+                &w.data,
+            )
+            .unwrap()
+            .unwrap();
+            let body = body.unwrap();
+            let packet =
+                configuration::RegistryData::read(&mut Reader::new(&body)).unwrap();
+            let find = |id: &str| {
+                packet
+                    .entries
+                    .iter()
+                    .find(|entry| entry.id == id)
+                    .unwrap()
+                    .data
+                    .as_ref()
+                    .unwrap()
+            };
+            let amethyst = find("minecraft:amethyst");
+            assert_eq!(
+                amethyst.get("palette_id"),
+                Some(&Tag::String(JavaString::from("minecraft:trim/amethyst")))
+            );
+            assert_eq!(amethyst.get("asset_name"), None);
+            let ruby = find("example:ruby");
+            assert_eq!(
+                ruby.get("palette_id"),
+                Some(&Tag::String(JavaString::from("example:trim/ruby")))
+            );
         }
     }
 }
